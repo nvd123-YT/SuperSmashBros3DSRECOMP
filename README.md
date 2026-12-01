@@ -4,7 +4,7 @@ An unofficial, game-specific desktop build for **Super Smash Bros. for Nintendo 
 
 This project is based on [Zakuro](https://github.com/fearkov/zakuro), a high-level-emulation Nintendo 3DS runtime, and [3dsrecomp](https://github.com/fearkov/3dsrecomp), its ahead-of-time ARM code recompiler. This fork is configured to accept the three regional releases of Super Smash Bros. for Nintendo 3DS and their matching updates and downloadable content.
 
-**Project version: 1.0.1**
+**Project version: 1.0.2**
 
 > **Compatibility:** Upstream Zakuro's compatibility list reports the USA release as playable with AOT-recompiled code. This standalone fork has not yet been independently validated end-to-end on every platform, region, update or DLC item. See [COMPATIBILITY.md](COMPATIBILITY.md).
 
@@ -23,6 +23,12 @@ Accepted base-game file formats are `.3ds`, `.cci`, `.cxi` and `.cia`. A legally
 Place a matching decrypted update CIA and any matching DLC CIA beside the base-game dump in the same game-library folder. The library pairs add-ons with the base game by their regional title-ID suffix, keeps the newest matching update, and attaches matching DLC to the title. The runtime's generic add-on handling is covered by regional title-ID tests.
 
 DLC for Super Smash Bros. for Nintendo 3DS includes additional fighters and Mii Fighter costumes. This project does not distribute DLC files, unlock data, tickets, keys, or any other game content. Each update and DLC combination still needs real-game validation before it can be described as fully working.
+
+## Version 1.0.2
+
+- Defaults the 3D renderer to the console's native 1× resolution instead of 2×. This reduces the 3D render target from four times the native pixel count to native resolution, lowering GPU fill and memory-bandwidth pressure in demanding scenes such as Smash Run. Higher resolutions remain available in Graphics settings.
+- Uses the same native-resolution default for fresh RecompLauncher settings.
+- Existing settings files keep their saved resolution; set Graphics → 3D resolution to 1 to apply the performance default to an existing profile.
 
 ## Version 1.0.1
 
@@ -125,10 +131,10 @@ The script bundles MoltenVK into the app and creates a matching `.dmg`.
 - **CI** builds and tests the Rust workspace on Windows, macOS and Linux.
 - **macOS test build** packages the application and performs a smoke test.
 - **Xbox (UWP) packages** builds the separate USA and Japan Xbox Dev Mode packages.
-- **Release** produces Windows, macOS and Linux packages. Push a version tag such as `v1.0.0` after the initial branch is ready; the release workflow publishes only after the platform builds succeed.
+- **Release** produces Windows, macOS and Linux packages. Push a version tag such as `v1.0.2` after the branch is ready; the release workflow publishes only after the platform builds succeed.
 - Pushes to `main` run build/test jobs and keep temporary artifacts. They do not publish a GitHub Release.
 
-The workspace and application bundle version are both set to `1.0.1`. No release tag is created automatically by this setup.
+The workspace and application bundle version are both set to `1.0.2`. No release tag is created automatically by this setup.
 
 ## RecompLauncher
 
