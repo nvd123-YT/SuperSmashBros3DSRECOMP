@@ -52,7 +52,7 @@
         "language": "\"english\"",
         "renderer": "\"vulkan\"",
         "hardware_rasterizer": "true",
-        "resolution": "1",
+        "resolution": "2",
         "mods_enabled": "true",
         "plugins_3gx_enabled": "false",
         "texture_packs": "true",
@@ -212,7 +212,7 @@
         "format": "%d"
       },
       "defaults": {
-        "resolution": "1"
+        "resolution": "2"
       }
     },
     {

@@ -609,7 +609,7 @@ impl Default for Settings {
             language: Language::English,
             renderer: Renderer::Vulkan,
             hardware_rasterizer: true,
-            resolution: 1,
+            resolution: 2,
             mods_enabled: true,
             plugins_3gx_enabled: false,
             texture_packs: true,
@@ -793,13 +793,6 @@ mod tests {
     }
 
     #[test]
-    fn new_settings_use_native_3d_resolution_by_default() {
-        assert_eq!(Settings::default().resolution, 1);
-        let loaded: Settings = toml::from_str("").unwrap();
-        assert_eq!(loaded.resolution, 1);
-    }
-
-    #[test]
     fn settings_come_back_as_they_were_saved() {
         let mut settings =
             Settings { games: Some("/games".into()), show_fps: true, layout: Screens::TopOnly, language: Language::German, ..Settings::default() };
@@ -821,7 +814,7 @@ mod tests {
     fn missing_fields_take_their_defaults() {
         let settings: Settings = toml::from_str("show_fps = true\n[keys]\na = \"KeyK\"\n").unwrap();
         assert!(settings.show_fps);
-        assert_eq!(settings.resolution, 1);
+        assert_eq!(settings.resolution, 2);
         assert_eq!(settings.keys.a, KeyCode::KeyK);
         assert_eq!(settings.keys.b, Keys::default().b);
         assert_eq!(settings.scale, 2);

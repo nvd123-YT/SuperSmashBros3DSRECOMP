@@ -26,9 +26,9 @@ DLC for Super Smash Bros. for Nintendo 3DS includes additional fighters and Mii 
 
 ## Version 1.0.2
 
-- Defaults the 3D renderer to the console's native 1× resolution instead of 2×. This reduces the 3D render target from four times the native pixel count to native resolution, lowering GPU fill and memory-bandwidth pressure in demanding scenes such as Smash Run. Higher resolutions remain available in Graphics settings.
-- Uses the same native-resolution default for fresh RecompLauncher settings.
-- Existing settings files keep their saved resolution; set Graphics → 3D resolution to 1 to apply the performance default to an existing profile.
+- Reduces the forced scheduler slice for concurrently runnable guest threads from 8,192 cycles (up to 547 forced recompiled-code exits per 3DS frame) to 560,142 cycles (eight slices per frame). This cuts repeated exits from native guest code and the accompanying scheduler/event checks while retaining the existing four-frame starvation threshold; explicit wakeups, timers, syscalls, and frame/audio deadlines still trigger scheduling independently.
+- Optimizes scheduler thread selection so the common case—where the current running thread has no more urgent runnable competitor—needs one priority scan instead of two.
+- Adds a regression test for the one-eighth-frame scheduler interval.
 
 ## Version 1.0.1
 

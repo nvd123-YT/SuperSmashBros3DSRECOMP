@@ -396,22 +396,28 @@ impl Kernel {
     /// the highest-priority runnable thread, round-robining within a priority
     /// by preferring the one after the current thread.
     fn pick_next(&self) -> Option<ThreadId> {
+        // Most scheduling passes keep the running thread: waking a thread of
+        // its own priority does not hand over, and a lower-priority thread
+        // only gets a share after the starvation threshold. Check that common
+        // case in one scan instead of first finding the global best priority
+        // and then scanning again to discover that the current thread wins.
+        if let Some(current) = self.current_thread {
+            let running = &self.threads[current as usize];
+            if running.status == ThreadStatus::Running
+                && !self.threads.iter().enumerate().any(|(id, thread)| {
+                    id as ThreadId != current && thread.is_runnable() && thread.priority < running.priority
+                })
+            {
+                return Some(current);
+            }
+        }
+
         let best = self
             .threads
             .iter()
             .filter(|t| t.is_runnable())
             .map(|t| t.priority)
             .min()?;
-
-        // the running thread keeps the core unless something strictly more
-        // urgent is ready, waking a thread of its own priority does not hand
-        // over, only waiting or yielding does
-        if let Some(current) = self.current_thread {
-            let thread = &self.threads[current as usize];
-            if thread.status == ThreadStatus::Running && thread.priority <= best {
-                return Some(current);
-            }
-        }
 
         let count = self.threads.len();
         let start = self.current_thread.map_or(0, |id| id as usize + 1);

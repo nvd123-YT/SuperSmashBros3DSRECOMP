@@ -255,7 +255,15 @@ pub const CYCLES_PER_AUDIO_FRAME: u64 = 160 * 8192;
 pub const AUDIO_SAMPLE_RATE: f64 = kernel::thread::CPU_CLOCK_HZ as f64 / 8192.0;
 
 /// how often the scheduler is forced to run even if no thread yields.
-pub const PREEMPT_INTERVAL: u64 = 8192;
+///
+/// Recompiled code is stopped at this boundary whenever another guest thread
+/// is runnable. The old 8,192-cycle slice caused up to 547 exits and scheduler
+/// passes in one 3DS frame (4,481,136 cycles), repeatedly unwinding native
+/// guest code just to discover that the current thread still owns the core.
+/// One eighth of a frame keeps the fairness check frequent (about 2.1 ms) but
+/// reduces those forced exits to eight per frame. Explicit wakeups, timers,
+/// syscalls, and frame/audio deadlines remain independent scheduling events.
+pub const PREEMPT_INTERVAL: u64 = CYCLES_PER_FRAME / 8;
 
 /// how many instruction addresses are kept for fault reports.
 const HISTORY_LENGTH: usize = 64;
@@ -1640,6 +1648,12 @@ mod tests {
     use kernel::object::KObject;
     use kernel::thread::ThreadStatus;
     use zakuro_cpu::Bus;
+
+    #[test]
+    fn scheduler_preemption_is_eighths_of_a_frame() {
+        assert_eq!(PREEMPT_INTERVAL * 8, CYCLES_PER_FRAME);
+        assert_eq!(PREEMPT_INTERVAL, 560_142);
+    }
 
     fn mutex_state(system: &System, handle: u32) -> (Option<ThreadId>, u32) {
         let object = system.kernel.handles.resolve(handle).expect("a mutex handle");
